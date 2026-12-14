@@ -75,4 +75,4 @@ python -B test.py --text "a basketball player" --output results
 
 ## 完成与提交
 
-运行 `python -B test.py --check` 可复验教师参考和十条精选检索案例。网页验收覆盖两种查询、Top-1/3/5、十条候选分数、空文字、无效图片、超范围 Top-k 和重启读库。运行记录、网页截图及报告在 [P4交付](P4交付/)。
+运行 `python -B test.py --check` 可复验教师参考和十条精选检索案例。网页验收覆盖两种查询、Top-1/3/5、十条候选分数、空文字、无效图片、超范围 Top-k 和重启读库。运行记录、网页截图及报告在 [report](report/)。
