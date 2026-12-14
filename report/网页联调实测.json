@@ -1,0 +1,150 @@
+{
+  "text": {
+    "matches": [
+      {
+        "article_id": "n24_017ea726-ccc3-5ace-840d-11dac408bbea",
+        "caption": "A panda relaxing at the Chengdu Research Base of Giant Panda Breeding.",
+        "headline": "In Chengdu, Finding Peace in Parks and Heat in Cuisine",
+        "text": "A panda relaxing at the Chengdu Research Base of Giant Panda Breeding. In Chengdu, Finding Peace in Parks and Heat in Cuisine",
+        "row_number": 8,
+        "score": 0.713279664516449,
+        "image_url": "/gallery-images/n24_017ea726-ccc3-5ace-840d-11dac408bbea.jpg"
+      },
+      {
+        "article_id": "n24_0765c4df-9090-5263-89d6-609b7c035f9d",
+        "caption": "Migratory dunlins flying over a field flooded as part of the Nature Conservancy’s BirdReturns program.",
+        "headline": "Using the Airbnb Model to Protect the Environment",
+        "text": "Migratory dunlins flying over a field flooded as part of the Nature Conservancy’s BirdReturns program. Using the Airbnb Model to Protect the Environment",
+        "row_number": 5,
+        "score": 0.5523212552070618,
+        "image_url": "/gallery-images/n24_0765c4df-9090-5263-89d6-609b7c035f9d.jpg"
+      },
+      {
+        "article_id": "n24_013f8125-c120-525a-89c1-e12d6ae07bc6",
+        "caption": "According to RM Auctions' presale estimate, this 1948 Tucker 48 could sell for as much as $1.6 million.",
+        "headline": "Weekend Auto Calendar: Pebble, Pebble Everywhere",
+        "text": "According to RM Auctions' presale estimate, this 1948 Tucker 48 could sell for as much as $1.6 million. Weekend Auto Calendar: Pebble, Pebble Everywhere",
+        "row_number": 7,
+        "score": 0.541861355304718,
+        "image_url": "/gallery-images/n24_013f8125-c120-525a-89c1-e12d6ae07bc6.jpg"
+      }
+    ],
+    "scores": [
+      {
+        "row_number": 1,
+        "score": 0.4982655942440033
+      },
+      {
+        "row_number": 2,
+        "score": 0.5358326435089111
+      },
+      {
+        "row_number": 3,
+        "score": 0.5264471769332886
+      },
+      {
+        "row_number": 4,
+        "score": 0.5214373469352722
+      },
+      {
+        "row_number": 5,
+        "score": 0.5523212552070618
+      },
+      {
+        "row_number": 6,
+        "score": 0.4392959177494049
+      },
+      {
+        "row_number": 7,
+        "score": 0.541861355304718
+      },
+      {
+        "row_number": 8,
+        "score": 0.713279664516449
+      },
+      {
+        "row_number": 9,
+        "score": 0.49094608426094055
+      },
+      {
+        "row_number": 10,
+        "score": 0.5398278832435608
+      }
+    ],
+    "best_row_number": 8
+  },
+  "image": {
+    "matches": [
+      {
+        "article_id": "n24_017ea726-ccc3-5ace-840d-11dac408bbea",
+        "caption": "A panda relaxing at the Chengdu Research Base of Giant Panda Breeding.",
+        "headline": "In Chengdu, Finding Peace in Parks and Heat in Cuisine",
+        "text": "A panda relaxing at the Chengdu Research Base of Giant Panda Breeding. In Chengdu, Finding Peace in Parks and Heat in Cuisine",
+        "row_number": 8,
+        "score": 0.8118860125541687,
+        "image_url": "/gallery-images/n24_017ea726-ccc3-5ace-840d-11dac408bbea.jpg"
+      },
+      {
+        "article_id": "n24_0001e992-dc11-5150-88f8-950f63d314c1",
+        "caption": "At Island Pops, soursop and rum raisin ice creams are served beneath a sorbet of sorrel, the flowers steeped with cinnamon and cloves — a memory of a Caribbean Christmas.",
+        "headline": "Celebrating America, Scoop by Frosty Scoop",
+        "text": "At Island Pops, soursop and rum raisin ice creams are served beneath a sorbet of sorrel, the flowers steeped with cinnamon and cloves — a memory of a Caribbean Christmas. Celebrating America, Scoop by Frosty Scoop",
+        "row_number": 2,
+        "score": 0.5866824984550476,
+        "image_url": "/gallery-images/n24_0001e992-dc11-5150-88f8-950f63d314c1.jpg"
+      },
+      {
+        "article_id": "n24_03abf0c4-9202-55fc-abf2-2e2f3427b322",
+        "caption": "A still from a video shows Lydia Vagts, a painting conservator at the Museum of Fine Arts, Boston, with “Houses at Auvers” by van Gogh.",
+        "headline": "Preserving the Past for Museum Visitors of the Future",
+        "text": "A still from a video shows Lydia Vagts, a painting conservator at the Museum of Fine Arts, Boston, with “Houses at Auvers” by van Gogh. Preserving the Past for Museum Visitors of the Future",
+        "row_number": 10,
+        "score": 0.5820441842079163,
+        "image_url": "/gallery-images/n24_03abf0c4-9202-55fc-abf2-2e2f3427b322.jpg"
+      }
+    ],
+    "scores": [
+      {
+        "row_number": 1,
+        "score": 0.5536490082740784
+      },
+      {
+        "row_number": 2,
+        "score": 0.5866824984550476
+      },
+      {
+        "row_number": 3,
+        "score": 0.538913905620575
+      },
+      {
+        "row_number": 4,
+        "score": 0.5130984783172607
+      },
+      {
+        "row_number": 5,
+        "score": 0.5331128835678101
+      },
+      {
+        "row_number": 6,
+        "score": 0.49485063552856445
+      },
+      {
+        "row_number": 7,
+        "score": 0.5161519646644592
+      },
+      {
+        "row_number": 8,
+        "score": 0.8118860125541687
+      },
+      {
+        "row_number": 9,
+        "score": 0.5478580594062805
+      },
+      {
+        "row_number": 10,
+        "score": 0.5820441842079163
+      }
+    ],
+    "best_row_number": 8
+  }
+}

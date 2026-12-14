@@ -1,0 +1,73 @@
+课程学生包基线：python -B test.py --check，退出码 2，TODO-01 Step 1。
+=== 独立副本运行记录 ===
+WORKDIR C:\Users\UPPP\AppData\Local\Temp\project4-numpy-verified-77d5ca86
+Windows-11-10.0.26100-SP0
+3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]
+NumPy 2.2.6
+Pillow 12.0.0
+OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 PYTHONUTF8=1
+> python -B test.py --check
+PASS: image/text embeddings agree with teacher FP32 reference
+PASS: symmetric CLIP loss = 1.2921942248535493e-05
+T2I-01 PASS For Naomi Watts, Art Is Like a Tattoo. She Explains How.
+T2I-02 PASS Celebrating America, Scoop by Frosty Scoop
+T2I-03 PASS Was Mary Todd Lincoln Driven 'Mad' by a Vitamin Deficiency?
+T2I-04 PASS Millennial Moms-to-Be Don't Hide the Bump
+T2I-05 PASS Using the Airbnb Model to Protect the Environment
+I2T-01 PASS The Athletic Lays Off 8 Percent of Staff
+I2T-02 PASS Weekend Auto Calendar: Pebble, Pebble Everywhere
+I2T-03 PASS In Chengdu, Finding Peace in Parks and Heat in Cuisine
+I2T-04 PASS Met Museum Plans Michelangelo Exhibition
+I2T-05 PASS Preserving the Past for Museum Visitors of the Future
+Passed 10/10 curated examples; 10 candidates; this is not dataset accuracy.
+Exit code 0; wall time 112.215 s
+> python -B test.py --text "a person riding a bicycle" --image "demo_data/images/n24_017ea726-ccc3-5ace-840d-11dac408bbea.jpg" --output results
+C:\Users\UPPP\AppData\Local\Temp\project4-numpy-verified-77d5ca86\demo_data\images\n24_03abf0c4-9202-55fc-abf2-2e2f3427b322.jpg
+caption: A panda relaxing at the Chengdu Research Base of Giant Panda Breeding.
+headline: In Chengdu, Finding Peace in Parks and Heat in Cuisine
+Exit code 0; wall time 123.997 s
+
+=== 损失手算复核 ===
+> python -B loss_microcheck.py
+PASS asymmetric paired cosine matrix: [[1.0, 0.6], [0.0, 0.8]]
+Analytic directional losses: image-to-text=0.442057959173865; text-to-image=0.455700278449907
+PASS two directions averaged: actual=0.448879118811886; expected=0.448879118811886
+PASS single pair: actual=0.000000000000000; expected=0.000000000000000
+PASS stable large wrong-pair logits: actual=999.999999999999773; expected=1000.000000000000000
+Exit code 0
+
+=== 自由文搜图 results.json ===
+[
+  {
+    "score": 0.5802295207977295,
+    "article_id": "n24_03abf0c4-9202-55fc-abf2-2e2f3427b322",
+    "image": "C:\\Users\\UPPP\\AppData\\Local\\Temp\\project4-numpy-verified-77d5ca86\\demo_data\\images\\n24_03abf0c4-9202-55fc-abf2-2e2f3427b322.jpg",
+    "caption": "A still from a video shows Lydia Vagts, a painting conservator at the Museum of Fine Arts, Boston, with “Houses at Auvers” by van Gogh.",
+    "headline": "Preserving the Past for Museum Visitors of the Future",
+    "url": "https://www.nytimes.com/2019/10/23/arts/design/museum-conservators-public.html"
+  }
+]
+=== 图搜文 results.json ===
+[
+  {
+    "score": 0.8118860125541687,
+    "article_id": "n24_017ea726-ccc3-5ace-840d-11dac408bbea",
+    "image": "C:\\Users\\UPPP\\AppData\\Local\\Temp\\project4-numpy-verified-77d5ca86\\demo_data\\images\\n24_017ea726-ccc3-5ace-840d-11dac408bbea.jpg",
+    "caption": "A panda relaxing at the Chengdu Research Base of Giant Panda Breeding.",
+    "headline": "In Chengdu, Finding Peace in Parks and Heat in Cuisine",
+    "url": "https://www.nytimes.com/2018/02/16/travel/chengdu-china-budget-affordable-food.html"
+  }
+]
+=== 发放包文件完整性 ===
+工作开始与结束对照：32 个原始文件的 SHA-256 逐项一致。
+
+=== 2026-12-13 综合应用复测 ===
+环境：Windows，Python 3.14.6，NumPy 2.2.6，Pillow 12.0.0，FastAPI 0.168.0，Uvicorn 0.56.0，Matplotlib 3.10.8，Edge。
+校验：python -B test.py --check，退出码 0。教师 FP32 参考通过，对称 CLIP 损失 1.2921942248535493e-05，文搜图 5/5、图搜文 5/5。
+建库：python -B build_gallery.py，退出码 0。生成 10 条 JSON 记录及两个 (10, 512) 的特征数组。
+服务：python -B -m uvicorn app:app --host 127.0.0.1 --port 8765
+文字搜图 a panda：08、05、07，得分 0.713279665、0.552321255、0.541861355。
+图片搜文 第 08 行熊猫图：08、02、10，得分 0.811886013、0.586682498、0.582044184。
+两次查询各返回 10 条行号分数和正常 PNG 图。网页截图为 report_assets/web-text.png、report_assets/web-image.png。
+Top-1、Top-3、Top-5 返回数量与请求一致。空白文本、无效图片、超范围 Top-k 返回 HTTP 422。重启后成功读取已有图库。
+自由查询 a person riding a bicycle 的最高分为第 10 行 0.580229521，内容为修复人员与梵高画作，记录十条候选的覆盖限制。

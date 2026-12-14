@@ -1,0 +1,316 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage{fontspec,xeCJK}
+\IfFontExistsTF{FandolSong-Regular.otf}{
+  \setCJKmainfont[BoldFont=FandolHei-Regular.otf]{FandolSong-Regular.otf}
+  \setCJKmonofont{FandolSong-Regular.otf}
+}{
+  \setCJKmainfont[BoldFont=SimHei]{SimSun}
+  \setCJKmonofont{SimSun}
+}
+\usepackage[margin=1in]{geometry}
+\usepackage{indentfirst,amsmath,booktabs,tabularx,array}
+\usepackage{xcolor,tikz,listings,graphicx,float}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta,calc,positioning}
+
+\definecolor{studentred}{RGB}{180,25,25}
+\newcommand{\studenttext}[1]{\textcolor{studentred}{#1}}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\newcommand{\studenthighlight}[1]{\textcolor{studentred}{\textbf{#1}}}
+\newcommand{\coverfield}[2]{%
+  \makebox[3.2cm][l]{\textbf{#1}}\underline{\makebox[8cm][c]{#2}}\par\vspace{0.5cm}}
+\newcommand{\pending}{待填写}
+\newcommand{\repolink}{\pending}
+\setlength{\parindent}{2em}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+  showstringspaces=false,breaklines=true,frame=single,rulecolor=\color{black!15}}
+
+\begin{document}
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge{\textbf{深 \ 圳 \ 大 \ 学 \ 实 \ 验  \ 报 \ 告}}\\[1.5cm]
+    
+    {\Large\textbf{课程名称}\quad\underline{\makebox[8cm][c]{Python程序设计}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{项目名称}}
+\underline{\makebox[8cm][c]{NumPy 图文编码与检索}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{学 \quad \quad 院}}
+\underline{\makebox[8cm][c]{人工智能学院}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{专 \quad \quad 业}}
+\underline{\makebox[8cm][c]{人工智能专业}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{指导教师}}
+\underline{\makebox[8cm][c]{樊超}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{报 \quad 告 \quad 人}}
+\underline{\makebox[3cm][c]{蔡若欣}}
+\hspace{0.5cm}
+\textbf{学号}
+\underline{\makebox[3cm][c]{2025681069}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{实验时间}}
+\underline{\makebox[8cm][c]{2026年11月26日-12月20日}}}\\[0.5cm]
+{\Large
+\noindent\makebox[3.2cm][l]{\textbf{提交时间}}
+\underline{\makebox[8cm][c]{2026年12月14日}}}\\[1.5cm]
+
+    \vfill
+    \Large{\textbf{教务处制}}
+\end{titlepage}
+
+
+\newpage
+
+\section{实验目的与概述}
+
+本实验使用 NumPy 实现 OpenCLIP ViT-B-32 图文前向计算，将两类输入映射为同一空间中的 512 维单位向量，完成文字搜图、图片搜文及对称对比损失计算。综合应用将模型接入本地图文特征库、FastAPI 网页和 Matplotlib 分数柱状图。
+
+课程包提供完整微调权重、预处理、BPE 分词和教师 FP32 参考。本地候选为十个配对条目，文本使用 caption 与 headline 的组合。根目录 CSV 保留 20,000 条源记录。本实验的检查和网页结果均以十条本地候选为范围。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,>=Latex,
+  box/.style={draw=blue!45!black,fill=blue!4,rounded corners=2pt,
+  align=center,text width=2.9cm,minimum height=1.02cm},
+  line width=.65pt]
+  \node[box] (im) {图像预处理\\$B\times3\times224\times224$};
+  \node[box,below=.33cm of im] (tx) {BPE 分词\\$B\times77$};
+  \node[box,right=.4cm of im] (ie) {复用 P1 图像塔\\CLS 池化};
+  \node[box,right=.4cm of tx] (te) {P4 因果文本塔\\EOT 池化};
+  \coordinate (merge) at ($(ie.east)!0.5!(te.east)$);
+  \node[box,right=.5cm of merge] (u) {单位向量\\$B\times512$};
+  \node[box,right=.4cm of u,text width=2.4cm] (s) {余弦分数\\排序与损失};
+  \draw[->] (im)--(ie);
+  \draw[->] (tx)--(te);
+  \draw[->] (ie.east)--(u.152);
+  \draw[->] (te.east)--(u.208);
+  \draw[->] (u)--(s);
+\end{tikzpicture}
+\caption{复用 P1 图像塔的图文检索流程}
+\label{fig:pipeline}
+\end{figure}
+
+图~\ref{fig:pipeline} 中两塔共享兼容的 Transformer 模块，分别使用 CLS 和 EOT 汇聚序列。模型输出交给特征库检索模块，查询结果及全部候选分数由网页展示。
+
+\subsection*{Project 1 复用与本人贡献}
+
+\studenttext{本人将已完成的 Project 1 \texttt{image\_encoder.py} 与课程给定的 \texttt{helpers.py} 一起复制到 P4，复用图像分块、多头注意力、残差连接和图像投影实现。随后完成文本编码、图文相似度及对称损失，并进行命令行检查与网页联调。}
+
+\studenttext{本次综合项目还完成了图文特征持久化、FastAPI 查询接口、网页上传与结果展示，以及 Matplotlib 分数图。报告中的红色说明和代码对应本人完成、复用及验证的工作。代码补全、应用实现和报告整理过程中使用了 Codex 辅助，运行与调试由本人在本机核验。}
+
+课程提供的模型权重、分词与图像预处理、辅助数值函数、参考数据及测试入口用于实验复现。复用时继续加载 P4 完整图文权重，保留 P4 的文本塔与检索入口。
+
+
+\section{复用接口与关键实现}
+
+\subsection{图像塔与文本塔的兼容方式}
+
+P1 图像编码器输出 $[B,512]$。图像按 $32\times32$ 分块，得到 $[B,49,3072]$，投影并加入 CLS 后为 $[B,50,768]$。图像塔有 12 层、12 头，取 CLS 后投影并单位化。其 LayerNorm、GELU、稳定注意力权重、因果 mask 和单位化函数来自给定的 \texttt{helpers.py}。
+
+\studenttext{复用的 \texttt{TransformerBlock(weights,prefix,heads)} 保留 \texttt{causal} 开关，P4 文本塔导入同一模块，以 8 个头处理 $[B,77,512]$ 文本序列。文本侧逐层传入 \texttt{causal=True}，再取首次 EOT=49407 的状态，投影并单位化。}
+
+下方节选对应当前文件中的实际实现，说明 P1 的 CLS 投影与 P4 的因果文本调用如何连接。图像和文本最终投影按 $[\mathrm{in},\mathrm{out}]$ 保存，直接右乘。
+
+\begin{lstlisting}[language=Python,basicstyle=\footnotesize\ttfamily\color{studentred}]
+# image_encoder.py: reuse P1 CLS pooling and projection
+tokens = self.encode_tokens(images)
+output = self.post_norm(tokens[:, 0, :]) @ self.projection
+return unit_vector(output)
+
+# text_encoder.py: shared blocks with causal attention
+for block in self.blocks:
+    x = block(x, causal=True)
+x = self.post_norm(x)
+eot_positions = [row.tolist().index(49407) for row in tokens]
+pooled = np.stack([
+    x[index, position]
+    for index, position in enumerate(eot_positions)
+])
+output = pooled @ self.projection
+\end{lstlisting}
+
+\subsection{余弦分数与对称损失}
+
+\studenttext{完成的相似度函数计算 $S=IT^\top$，其形状为 $[N,M]$。文搜图取对应列，图搜文取对应行，再将降序索引映射回原图和原文。计算配对损失时，正例位于对角线。}
+
+令 $Z=\exp(\texttt{logit\_scale})S$，稳定交叉熵及对称目标为
+\[
+\begin{aligned}
+\ell(Z)&=\frac1B\sum_{i=1}^{B}
+ \left[\log\sum_{j=1}^{B}\exp(Z_{ij}-m_i)-(Z_{ii}-m_i)\right],\\
+m_i&=\max_j Z_{ij},\qquad L=\frac{\ell(Z)+\ell(Z^\top)}{2}.
+\end{aligned}
+\]
+两个方向分别按行减最大值后取指数。此处理保持 softmax 概率，同时控制指数运算的数值范围。
+
+
+\section{实验结果与验证}
+
+模型运行环境为 Windows、Python 3.14.6、NumPy 2.2.6、Pillow 12.0.0。网页使用 FastAPI、Uvicorn、Matplotlib 和 Edge 浏览器。替换为 P1 编码器后，执行 \texttt{python -B test.py --check}，通过结果见表~\ref{tab:checks}。
+
+\begin{table}[H]
+\centering\small
+\caption{P1 复用版本的模型检查结果}
+\label{tab:checks}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+检查项 & 实测结果 \\
+\midrule
+BPE 与 FP32 参考 & token 逐项相同，两塔特征通过
+$\mathrm{rtol}=5\times10^{-4}$、$\mathrm{atol}=5\times10^{-5}$ 检查。\\
+双向精选检索 & 文搜图 5/5、图搜文 5/5，候选共十个配对条目。\\
+对称损失 & 十对样本损失为 $1.2921942248535493\times10^{-5}$。\\
+持久化特征库 & 生成十条 JSON 记录和两组 $[10,512]$ 特征，按相同行序加载。\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\studenttext{本人在复用后重新生成图库，并通过本机网页再次执行课件中的熊猫双向查询。表~\ref{tab:top3} 给出该次运行的 Top-3 行号及分数，图~\ref{fig:web-text} 和图~\ref{fig:web-image} 展示对应的真实网页画面。}
+
+\begin{table}[H]
+\centering\small
+\caption{十条候选中的熊猫双向查询结果}
+\label{tab:top3}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}ll>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+查询 & 排名 / 行号 & 返回内容 & 余弦分数 \\
+\midrule
+文字 \texttt{a panda} & 1 / 08 & 成都熊猫图片 & 0.713280\\
+ & 2 / 05 & 鸟群图片 & 0.552321\\
+ & 3 / 07 & 老爷车图片 & 0.541861\\
+\midrule
+熊猫图片 & 1 / 08 & 成都熊猫原文 & 0.811886\\
+ & 2 / 02 & 冰淇淋原文 & 0.586682\\
+ & 3 / 10 & 修复人员与梵高画作原文 & 0.582044\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+表~\ref{tab:top3} 中行号 08 对应 Python 索引 7。图搜文第一名返回的 caption 为
+\textit{A panda relaxing at the Chengdu Research Base of Giant Panda Breeding.}
+对应 headline 为
+\textit{In Chengdu, Finding Peace in Parks and Heat in Cuisine}。
+文本特征由二者组合后的完整原文生成。
+
+两个查询的最高分不同，源于短句 \texttt{a panda} 和图片所表达的信息不同。图中柱状图始终按图库行号 01--10 排列，结果卡片按分数降序排列。第 08 行最高柱与两次查询的第一名一致。后续名次体现与十条候选的相对匹配程度。
+
+
+\section{网页实现与真实运行截图}
+
+\studenttext{本人将双向检索接入 FastAPI。服务启动时加载模型、JSON 记录和 NPZ 特征，文字接口比较图库图像特征，上传接口比较图库文本特征。网页提供预览、Top-$k$、等待提示与结果卡片，并将同一组分数传给 Matplotlib 绘制全部候选的柱状图。}
+
+图~\ref{fig:web-text} 中查询为 \texttt{a panda}，图~\ref{fig:web-image} 中输入为本地熊猫图片。两次均返回 Top-3，与表~\ref{tab:top3} 相符。截图由 Edge 实际访问本机服务、等待模型响应与图片加载后截取。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.90\linewidth,height=.33\textheight,keepaspectratio]{report_assets/web-text.png}
+\caption{文字搜图的实时网页结果与十条候选分数}
+\label{fig:web-text}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.90\linewidth,height=.33\textheight,keepaspectratio]{report_assets/web-image.png}
+\caption{上传熊猫图片后的原文检索结果与分数图}
+\label{fig:web-image}
+\end{figure}
+
+\section{典型问题、复现与讨论}
+
+\subsection{典型代码问题：对比损失的指数溢出}
+
+P4 的对比损失需要将余弦分数乘以学习到的缩放因子，再计算
+softmax 和交叉熵。一个典型问题是直接计算
+\texttt{np.exp(logits)}。当 logits 较大时，指数运算可能溢出，
+后续概率和损失会出现 \texttt{inf} 或 \texttt{nan}。
+
+\studenttext{解决方法是在每个检索方向中，先减去各行的最大值，
+再计算指数和。交叉熵直接使用“指数和的对数减去正确配对分数”
+计算，减少中间概率过小时带来的数值问题。}
+
+\begin{lstlisting}[
+  language=Python,
+  basicstyle=\footnotesize\ttfamily\color{studentred}
+]
+scores = self.similarity(images, texts)
+scale = np.exp(self.weights['logit_scale'])
+logits = scores * scale
+
+losses = []
+for direction in (logits, logits.T):
+    # Stabilize each row before exponentiation.
+    row_max = direction.max(axis=1, keepdims=True)
+    shifted = direction - row_max
+    row_sums = np.exp(shifted).sum(axis=1)
+
+    # Paired image/text samples are on the diagonal.
+    row_losses = [
+        math.log(float(total)) - float(shifted[i, i])
+        for i, total in enumerate(row_sums)
+    ]
+    losses.append(sum(row_losses) / len(row_losses))
+
+return sum(losses) / len(losses)
+\end{lstlisting}
+
+对同一行的所有分数减去相同常数，会在 softmax 的分子与分母中
+产生相同的缩放，因此概率保持一致。平移后的最大分数为零，
+指数结果位于 $(0,1]$，从而控制指数运算的数值范围。
+
+\studenttext{验证时检查损失是否有限且非负，并使用单样本批次
+核对损失是否为零。完整配对批次还需分别计算图搜文与文搜图
+两个方向，再取平均。}
+
+表~\ref{tab:checks} 中，十对演示样本的对称损失为
+$1.2921942248535493\times10^{-5}$，通过了有限性和非负性检查。
+
+
+\subsection{代码仓库复现与完成情况}
+
+为便于保存实验代码、版本管理与结果复现，本实验相关代码已保存至 GitHub 仓库：
+\studenthighlight{\url{https://github.com/pppc111/Numpy-clip-multimodal-retrieval}}。
+
+\studenttext{仓库整理了复用的 Project 1 图像编码器、P4 文本编码器、图文相似度与对比损失实现，以及特征建库、FastAPI 网页和 Matplotlib 分数可视化代码。仓库同时提供依赖文件、十条演示数据、实验报告和真实运行截图。}
+
+复现时，从课程发放包取得完整图文权重\texttt{openclip.npz}，放置于项目根目录，再按照 README安装依赖、执行参考检查并启动网页。在项目根目录运行下列命令。依赖安装完成后，模型检查使用本地数据。建库命令用于图库或模型调整后的特征更新。
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily]
+python -m pip install -r requirements-web.txt
+python -B test.py --check
+python -B build_gallery.py
+python -B -m uvicorn app:app --host 127.0.0.1 --port 8765
+\end{lstlisting}
+
+服务运行后打开 \url{http://127.0.0.1:8765}，用 \texttt{a panda} 和第 08 行图片分别查询，如图~\ref{fig:web-text} 和图~\ref{fig:web-image} 所示。保留完整 P4 \texttt{openclip.npz} 及 \texttt{demo\_data/} 目录，JSON 与 NPZ 的行序应一致。
+
+\studenttext{已完成的联调还覆盖 Top-1、Top-3、Top-5，空白文字、无效图片和超范围 Top-$k$ 的错误提示，以及重启后从文件加载图库。当前模型参考检查、数据库与双向网页查询均已跑通。}
+
+\subsection{结果范围与改进方向}
+
+十条精选案例用于核对前向计算和检索调用，评测范围为本地十候选。此前输入自行车描述时，第 10 行修复人员图片以约 0.5802 排在首位，说明自由查询会受到图库覆盖的影响。扩大应用时，可增加配对图文条目、重建特征，并在明确的评测集上统计检索指标。
+
+
+\clearpage
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[thick] ($(current page.north west)+(2cm,-3cm)$)
+    rectangle ($(current page.south east)+(-2cm,3.5cm)$);
+\end{tikzpicture}\par
+\vspace*{1.2cm}
+\noindent\textbf{指导教师批阅意见}\par
+\vspace{7cm}
+\noindent\textbf{成绩评定}\par
+\vspace{3cm}
+\begin{flushright}
+  \textbf{指导教师签字}\quad\quad\quad\quad\quad\\[0.5cm]
+  \textbf{年}\quad\quad\textbf{月}\quad\quad\textbf{日}
+\end{flushright}
+\vspace{1cm}
+\noindent\textbf{备注}
+\end{document}

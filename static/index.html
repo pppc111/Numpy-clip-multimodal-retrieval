@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NumPy CLIP 图文检索</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/search.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <h1>NumPy CLIP 图文检索</h1>
+      <p>输入英文描述找图片，或上传图片找对应文字。</p>
+    </div>
+  </header>
+  <main class="wrap layout">
+    <form id="search" class="panel">
+      <fieldset>
+        <legend>查询方式</legend>
+        <div class="modes">
+          <label><input type="radio" name="mode" value="text" checked> 文字搜图</label>
+          <label><input type="radio" name="mode" value="image"> 图片搜文</label>
+        </div>
+      </fieldset>
+      <div id="text-input">
+        <label for="query">英文描述</label>
+        <textarea id="query" name="query" rows="3" maxlength="500" required>a panda</textarea>
+      </div>
+      <div id="image-input" hidden>
+        <label for="upload">查询图片</label>
+        <input id="upload" name="image" type="file" accept="image/*" disabled>
+        <p class="hint">选择一张图片，最大 8 MB。</p>
+        <img id="preview" alt="待检索图片预览" hidden>
+      </div>
+      <div class="actions">
+        <label for="top-k">返回条数</label>
+        <select id="top-k" name="top_k"><option selected>3</option></select>
+        <button id="submit" type="submit" disabled>开始检索</button>
+      </div>
+      <p id="gallery-count" class="hint"></p>
+    </form>
+    <section class="output" aria-label="查询输出">
+      <p id="status" class="status" role="status" aria-live="polite">正在读取图库…</p>
+      <div id="output" hidden>
+        <h2 id="results-title">检索结果</h2>
+        <ol id="matches" class="matches"></ol>
+        <section class="panel chart" aria-labelledby="chart-title">
+          <h2 id="chart-title">图库余弦分数</h2>
+          <p id="chart-summary" class="hint"></p>
+          <img id="chart" alt="按数据库行号排列的余弦分数柱状图">
+          <details>
+            <summary>查看全部分数</summary>
+            <table>
+              <thead><tr><th scope="col">图库行号</th><th scope="col">余弦分数</th></tr></thead>
+              <tbody id="all-scores"></tbody>
+            </table>
+          </details>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
